@@ -133,8 +133,11 @@ static void gui_task(void *arg)
             last_ui_sync_ms = now;
             vgp_runtime_update();
             lv_mem_monitor_t mon;
+            memset(&mon, 0, sizeof(mon));
             lv_mem_monitor(&mon);
-            g_p4_lvgl_heap_free = (uint32_t)mon.free_size;
+            g_p4_lvgl_heap_free = (mon.free_size > 0u)
+                ? (uint32_t)mon.free_size
+                : (uint32_t)heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
         }
 
         uint32_t wait_ms = lv_timer_handler();

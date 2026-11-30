@@ -1,0 +1,73 @@
+
+### 下載 開發版上的程式 :  =======================================================
+1. 查詢連接埠與 Flash 容量
+
+開啟 ESP-IDF PowerShell（若未安裝 ESP-IDF，可先執行 pip install esptool），將 COMx 換成實際的連接埠：
+
+powershell
+esptool.py -p COMx flash_id
+
+在輸出中查看 Detected flash size，例如 4MB、8MB 或 16MB。
+
+2. 將整個 Flash 下載備份到電腦
+方式 A：自動讀取整顆 Flash（esptool v4 以上支援）
+powershell
+esptool.py -p COMx -b 921600 read_flash 0 ALL D:\backup_esp32.bin
+方式 B：手動指定大小（相容所有版本）
+
+依剛才查到的 Flash 容量替換長度參數：
+
+4 MB：0x400000
+8 MB：0x800000
+16 MB：0x1000000
+
+以 16 MB（ESP32-P4 常見規格）為例：
+
+powershell
+esptool.py -p COMx -b 921600 read_flash 0x0 0x1000000 D:\backup_esp32.bin
+
+建議加上 -b 921600（若傳輸不穩可降為 -b 460800），否則預設 115200 讀取 16 MB 會非常久。若使用 ESP32-P4 內建 USB Serial/JTAG，也可加上 --chip esp32p4。
+
+3. 日後如何還原回開發板
+
+若之後想恢復原本的出廠程式，直接從位址 0x0 寫回即可：
+
+powershell
+esptool.py -p COMx -b 921600 write_flash 0x0 D:\backup_esp32.bin
+
+
+### 編譯與燒錄步驟 =======================================================
+
+開啟 ESP-IDF 5.3 / 5.4 PowerShell 後，依序執行：
+
+powershell
+cd d:\Dropbox\Infosystem\MicroOS2LVGL_Proj\outputs\esp32-p4-freertos-hmi
+# 1. 設定目標晶片為 esp32p4（會自動套用 sdkconfig.defaults）
+idf.py -B D:\build\p4 set-target esp32p4
+# 2. 編譯專案
+idf.py -B D:\build\p4 build
+# 3. 燒錄並開啟序列埠監看（請將 COMx 換成實際的 COM 連接埠）
+idf.py -B D:\build\p4 -p COMx flash monitor
+
+
+### 1. HMI 流程設定檔（project_description.json）如何傳到 ESP32-P4 =======================================================
+
+ESP32-P4 端啟動時會從內部 Flash 的 SPIFFS 分區讀取固定路徑 /storage/project.json（見 esp_http_ops.h#L9，上限 2 MB）。有兩種傳入方式：
+
+方式 A：透過網路 Port 8080 熱重載（已有網路連線時最方便）
+
+ESP32-P4 內建 Port 8080 網頁與 API（見 esp_http_ops.c），上傳並通過解析驗證後會立即套用畫面並自動寫入 /storage/project.json（斷電不遺失）：
+
+瀏覽器上傳：開啟 http://<ESP32-P4的IP>:8080/ → 選擇你的 project_description.json → 點擊 Upload & Reload。
+指令上傳（PowerShell）：
+powershell
+curl.exe -X POST http://<ESP32-P4的IP>:8080/api/project -H "Content-Type: application/json" --data-binary "@project_description.json"
+方式 B：透過 USB 直接燒錄到 SPIFFS 分區（尚無網路／出廠預載）
+
+依 partitions.csv#L8，storage 分區位於 0x820000，大小為 0x600000（6 MB）：
+
+在電腦建立一個資料夾（例如 D:\p4_spiffs），將 project_description.json 複製進去並改名為 project.json。
+在 ESP-IDF PowerShell 中打包並燒錄到 0x820000：
+powershell
+python $env:IDF_PATH\components\spiffs\spiffsgen.py 0x600000 D:\p4_spiffs D:\build\p4\storage.bin
+esptool.py --chip esp32p4 -p COMx -b 460800 write_flash 0x820000 D:\build\p4\storage.bin

@@ -421,7 +421,7 @@ static void parse_element_obj(const char *s, size_t len, size_t *p, vgp_element_
             if (parse_str(s, len, p, sval, sizeof(sval))) {
                 e->kind = parse_kind_str(sval);
                 if (e->kind == VGP_KIND_UNKNOWN) {
-                    char msg[64];
+                    char msg[160];
                     snprintf(msg, sizeof(msg), "unsupported kind '%s'", sval);
                     report_warn(e->id[0] ? e->id : "element", msg);
                 }
@@ -662,7 +662,7 @@ static void parse_element_obj(const char *s, size_t len, size_t *p, vgp_element_
         } else {
             /* Ignore benign editor-only metadata; warn on unsupported runtime properties */
             if (strcmp(key, "locked") != 0 && strcmp(key, "groupId") != 0) {
-                char msg[64];
+                char msg[96];
                 snprintf(msg, sizeof(msg), "ignored prop '%s'", key);
                 report_warn(e->id[0] ? e->id : "element", msg);
             }
@@ -1109,7 +1109,7 @@ bool vgp_parse_project_ex(const char *json, size_t len, vgp_project_t *proj, vgp
             parse_assets_array(json, len, &p, proj);
         } else {
             if (strcmp(key, "description") != 0 && strcmp(key, "autoSave") != 0) {
-                char msg[64];
+                char msg[96];
                 snprintf(msg, sizeof(msg), "unknown root key '%s'", key);
                 report_warn("project", msg);
             }

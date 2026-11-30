@@ -2121,7 +2121,7 @@ bool vgp_runtime_reload(const char *json, size_t json_len)
         snprintf(g_last_ota_err, sizeof(g_last_ota_err), "%s",
                  tmp_report.error[0] ? tmp_report.error : "invalid project.json");
         if (g_status_label) {
-            char msg[128];
+            char msg[160];
             snprintf(msg, sizeof(msg), "OTA rejected (kept live project): %s", g_last_ota_err);
             set_label_if_changed(g_status_label, msg);
         }
