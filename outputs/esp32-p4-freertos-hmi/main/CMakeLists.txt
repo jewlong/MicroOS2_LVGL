@@ -9,11 +9,13 @@ idf_component_register(
     REQUIRES
         vgp_core
         lvgl
+        esp_lcd
+        esp_hw_support
+        esp_wifi
         esp_timer
         esp_http_server
         esp_netif
         esp_event
-        esp_lcd
         nvs_flash
         spiffs
         driver

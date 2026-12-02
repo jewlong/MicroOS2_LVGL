@@ -71,3 +71,6 @@ curl.exe -X POST http://<ESP32-P4的IP>:8080/api/project -H "Content-Type: appli
 powershell
 python $env:IDF_PATH\components\spiffs\spiffsgen.py 0x600000 D:\p4_spiffs D:\build\p4\storage.bin
 esptool.py --chip esp32p4 -p COMx -b 460800 write_flash 0x820000 D:\build\p4\storage.bin
+
+
+
