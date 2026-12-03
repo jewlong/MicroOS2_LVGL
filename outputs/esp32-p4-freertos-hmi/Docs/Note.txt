@@ -1,4 +1,26 @@
 
+### 燒錄 project.json 與 wifi.txt 到 SPIFFS :  =======================================================
+同時燒錄 project.json 與 wifi.txt 到 SPIFFS
+
+在電腦建立資料夾 D:\p4_spiffs，放入以下兩個檔案：
+
+project.json（由你的 project_description.json 改名）
+wifi.txt（純文字 UTF-8，內容如下）：
+ini
+ssid=你的WiFi名稱
+password=你的WiFi密碼
+tz_offset=8
+ntp_server=pool.ntp.org
+
+打包並燒錄到 storage 分區（0x820000）：
+
+powershell
+python $env:IDF_PATH\components\spiffs\spiffsgen.py 0x600000 D:\p4_spiffs D:\build\p4\storage.bin
+esptool.py --chip esp32p4 -p COMx -b 460800 write_flash 0x820000 D:\build\p4\storage.bin
+
+
+
+
 ### 下載 開發版上的程式 :  =======================================================
 1. 查詢連接埠與 Flash 容量
 
